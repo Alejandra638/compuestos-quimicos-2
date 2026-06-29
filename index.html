@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De compuestos binarios a ternarios</title>
+<style>
+:root{
+  --bg:#fbfaf4;
+  --paper:#ffffff;
+  --ink:#1e293b;
+  --muted:#475569;
+  --primary:#166534;
+  --primary2:#0f766e;
+  --accent:#f59e0b;
+  --soft:#ecfdf5;
+  --soft2:#fff7ed;
+  --danger:#b91c1c;
+  --ok:#15803d;
+  --line:#d6d3d1;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family: Arial, Helvetica, sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.55;
+  font-size:18px;
+}
+header{
+  background:linear-gradient(135deg,#dcfce7,#fef3c7);
+  border-bottom:4px solid #bbf7d0;
+  padding:28px 20px;
+}
+.header-inner{max-width:1100px;margin:auto}
+h1{font-size:2.2rem;margin:0 0 8px;color:#14532d}
+h2{font-size:1.75rem;color:#14532d;margin-top:8px}
+h3{color:#0f766e;margin-bottom:6px}
+.subtitle{font-size:1.12rem;color:#334155;max-width:950px}
+nav{
+  position:sticky;top:0;background:#ffffffef;backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);z-index:10;
+}
+nav .nav-inner{max-width:1100px;margin:auto;display:flex;gap:8px;overflow:auto;padding:10px}
+nav a{
+  color:#14532d;text-decoration:none;border:1px solid #bbf7d0;
+  border-radius:999px;padding:7px 12px;white-space:nowrap;font-weight:bold;font-size:15px;
+}
+main{max-width:1100px;margin:auto;padding:22px 16px 60px}
+section{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:24px;
+  margin:22px 0;
+  box-shadow:0 4px 16px rgba(15,23,42,.06);
+}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:18px;
+  padding:16px;
+}
+.callout{
+  background:var(--soft);
+  border-left:8px solid #22c55e;
+  border-radius:14px;
+  padding:15px;
+  margin:14px 0;
+}
+.warn{
+  background:#fff7ed;
+  border-left:8px solid #f59e0b;
+  border-radius:14px;
+  padding:15px;
+  margin:14px 0;
+}
+.formula{
+  font-size:1.25rem;
+  font-weight:bold;
+  background:#f1f5f9;
+  border:1px dashed #94a3b8;
+  padding:10px 12px;
+  border-radius:12px;
+  display:inline-block;
+  margin:5px 0;
+}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;background:white}
+th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}
+th{background:#dcfce7;color:#14532d}
+.tag{
+  display:inline-block;background:#e0f2fe;color:#075985;border-radius:999px;
+  padding:3px 9px;font-size:.9rem;font-weight:bold;margin:2px;
+}
+.peaje{
+  border:2px solid #fbbf24;
+  background:#fffbeb;
+  border-radius:18px;
+  padding:17px;
+  margin-top:20px;
+}
+.question{
+  background:#fff;
+  border:1px solid #fde68a;
+  border-radius:14px;
+  padding:14px;
+  margin:12px 0;
+}
+button{
+  background:#166534;color:white;border:none;border-radius:12px;
+  padding:10px 14px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px;
+}
+button:hover{background:#14532d}
+select,input[type=text]{
+  font-size:17px;padding:8px;border:1px solid #94a3b8;border-radius:10px;max-width:100%;
+}
+.result{font-weight:bold;margin-top:8px}
+.ok{color:var(--ok)}
+.bad{color:var(--danger)}
+.small{font-size:.95rem;color:var(--muted)}
+.diagram{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+  background:#f8fafc;border:1px solid #e2e8f0;border-radius:18px;padding:14px;margin:14px 0;
+}
+.bubble{
+  padding:12px 16px;border-radius:18px;background:#e0f2fe;border:2px solid #7dd3fc;font-weight:bold;
+}
+.arrow{font-size:2rem;color:#0f766e}
+.timeline{counter-reset:step}
+.step{
+  counter-increment:step;
+  border-left:5px solid #86efac;
+  padding:8px 0 8px 16px;
+  margin:12px 0;
+}
+.step:before{
+  content:counter(step);
+  background:#166534;color:white;border-radius:50%;display:inline-grid;place-items:center;
+  width:30px;height:30px;margin-right:8px;font-weight:bold;
+}
+footer{font-size:.9rem;text-align:center;color:#64748b;padding:30px}
+.print-tip{background:#eef2ff;border-left:8px solid #6366f1}
+@media print{
+  nav,button{display:none}
+  body{background:white;font-size:15px}
+  section{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>De los compuestos binarios a los ternarios</h1>
+    <p class="subtitle">
+      Un recorrido para entender cómo se forman, cómo se nombran y dónde aparecen los compuestos químicos en la vida cotidiana.
+      La idea no es memorizar listas: vamos a descubrir patrones.
+    </p>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#inicio">Inicio</a>
+    <a href="#binarios">Binarios</a>
+    <a href="#formulas">Fórmulas</a>
+    <a href="#vida">Vida cotidiana</a>
+    <a href="#ternarios">Ternarios</a>
+    <a href="#hidroxidos">Hidróxidos</a>
+    <a href="#oxoacidos">Oxoácidos</a>
+    <a href="#comparar">Comparar ácidos</a>
+    <a href="#refuerzo">Refuerzo</a>
+    <a href="#transferencia">Transferencia</a>
+    <a href="#autoevaluacion">Autoevaluación</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="inicio">
+  <h2>1. Punto de partida: ¿por qué estudiar compuestos?</h2>
+  <p>
+    La química nos ayuda a interpretar sustancias que usamos, respiramos, tocamos o escuchamos nombrar:
+    cal, lavandina, antiácidos, dióxido de carbono, sal de mesa, ácido de batería, soda cáustica, herrumbre.
+  </p>
+  <div class="callout">
+    <strong>Idea clave:</strong> una fórmula química es una forma abreviada de mostrar qué elementos forman una sustancia y en qué proporción aparecen.
+  </div>
+  <div class="diagram">
+    <div class="bubble">Elementos</div><div class="arrow">→</div>
+    <div class="bubble">Se combinan</div><div class="arrow">→</div>
+    <div class="bubble">Forman compuestos</div><div class="arrow">→</div>
+    <div class="bubble">Tienen nombres y usos</div>
+  </div>
+</section>
+
+<section id="binarios">
+  <h2>2. Repaso: compuestos binarios</h2>
+  <p>
+    Los compuestos binarios están formados por <strong>dos elementos químicos diferentes</strong>.
+    Para descubrirlos, pensemos en posibles “duplas”.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Dupla de elementos</th><th>Familia que puede formarse</th><th>Ejemplo</th><th>Uso o presencia cotidiana</th></tr>
+      <tr><td>Metal + Oxígeno</td><td>Óxido básico</td><td>CaO</td><td>Cal viva, construcción y tratamiento de suelos</td></tr>
+      <tr><td>No metal + Oxígeno</td><td>Óxido ácido o anhídrido</td><td>CO₂</td><td>Respiración, bebidas gasificadas, efecto invernadero</td></tr>
+      <tr><td>Metal + Hidrógeno</td><td>Hidruro metálico</td><td>NaH</td><td>Reactivo químico, no es de uso doméstico</td></tr>
+      <tr><td>No metal + Hidrógeno</td><td>Hidruro no metálico / ácido hidrácido en agua</td><td>HCl</td><td>Ácido clorhídrico en el jugo gástrico y laboratorios</td></tr>
+      <tr><td>Metal + No metal</td><td>Sal binaria neutra</td><td>NaCl</td><td>Sal de mesa</td></tr>
+      <tr><td>No metal + No metal</td><td>Compuesto covalente / sal volátil</td><td>CS₂</td><td>Solventes industriales, laboratorio</td></tr>
+    </table>
+  </div>
+
+  <div class="peaje">
+    <h3>Peaje 1: clasificar binarios</h3>
+    <div class="question">
+      <p><strong>1.</strong> ¿Qué familia corresponde a <span class="formula">MgO</span>?</p>
+      <select id="q1">
+        <option value="">Elegir...</option>
+        <option>Hidruro metálico</option>
+        <option>Óxido básico</option>
+        <option>Sal binaria</option>
+      </select>
+      <button onclick="check('q1','Óxido básico','r1')">Comprobar</button>
+      <div id="r1" class="result"></div>
+    </div>
+    <div class="question">
+      <p><strong>2.</strong> ¿Qué familia corresponde a <span class="formula">HBr</span>?</p>
+      <select id="q2">
+        <option value="">Elegir...</option>
+        <option>Óxido ácido</option>
+        <option>Ácido hidrácido / hidruro no metálico</option>
+        <option>Óxido básico</option>
+      </select>
+      <button onclick="check('q2','Ácido hidrácido / hidruro no metálico','r2')">Comprobar</button>
+      <div id="r2" class="result"></div>
+    </div>
+  </div>
+</section>
+
+<section id="formulas">
+  <h2>3. ¿Cómo armábamos fórmulas binarias?</h2>
+  <p>
+    La fórmula debe quedar eléctricamente neutra. Por eso se usan las valencias o números de oxidación para compensar cargas.
+  </p>
+  <div class="timeline">
+    <div class="step"><strong>Escribo los símbolos:</strong> aluminio y oxígeno → Al O</div>
+    <div class="step"><strong>Anoto valencias frecuentes:</strong> Al +3 y O -2</div>
+    <div class="step"><strong>Intercambio los números como subíndices:</strong> Al₂O₃</div>
+    <div class="step"><strong>Verifico neutralidad:</strong> 2·(+3)=+6 y 3·(-2)=-6</div>
+  </div>
+  <div class="callout">
+    <strong>No es magia:</strong> los subíndices aparecen para que la suma de cargas dé cero.
+  </div>
+
+  <div class="peaje">
+    <h3>Peaje 2: neutralidad</h3>
+    <div class="question">
+      <p>Si el calcio trabaja con +2 y el cloro con -1, la fórmula correcta es:</p>
+      <select id="q3">
+        <option value="">Elegir...</option>
+        <option>CaCl</option>
+        <option>CaCl₂</option>
+        <option>Ca₂Cl</option>
+      </select>
+      <button onclick="check('q3','CaCl₂','r3')">Comprobar</button>
+      <div id="r3" class="result"></div>
+    </div>
+  </div>
+</section>
+
+<section id="vida">
+  <h2>4. Binarios en la vida cotidiana</h2>
+  <div class="card-grid">
+    <div class="card"><h3>NaCl</h3><p><strong>Cloruro de sodio.</strong> Sal de mesa. Sirve para conservar alimentos, condimentar y regular funciones del cuerpo.</p></div>
+    <div class="card"><h3>CO₂</h3><p><strong>Dióxido de carbono.</strong> Lo eliminamos al respirar; también está en bebidas gasificadas y extintores.</p></div>
+    <div class="card"><h3>Fe₂O₃</h3><p><strong>Óxido de hierro(III).</strong> Asociado a la herrumbre. Muestra que los metales pueden reaccionar con oxígeno.</p></div>
+    <div class="card"><h3>HCl</h3><p><strong>Cloruro de hidrógeno / ácido clorhídrico en agua.</strong> Presente en el estómago; en laboratorio es corrosivo.</p></div>
+  </div>
+
+  <div class="peaje">
+    <h3>Peaje 3: química alrededor</h3>
+    <div class="question">
+      <p>El compuesto relacionado con la herrumbre es:</p>
+      <select id="q4">
+        <option value="">Elegir...</option>
+        <option>NaCl</option>
+        <option>Fe₂O₃</option>
+        <option>CO₂</option>
+      </select>
+      <button onclick="check('q4','Fe₂O₃','r4')">Comprobar</button>
+      <div id="r4" class="result"></div>
+    </div>
+  </div>
+</section>
+
+<section id="ternarios">
+  <h2>5. Descubrimiento: ¿qué pasa si ya no alcanzan las duplas?</h2>
+  <p>
+    Hasta ahora combinamos dos elementos. Pero muchas sustancias importantes tienen <strong>tres elementos</strong>.
+    Entonces aparece una nueva pregunta:
+  </p>
+  <div class="warn">
+    <strong>Pregunta guía:</strong> ¿qué nuevas sustancias pueden formarse si a un compuesto binario se le suma agua o si aparece un grupo de varios átomos?
+  </div>
+
+  <div class="diagram">
+    <div class="bubble">Óxido básico</div><div class="arrow">+</div><div class="bubble">Agua</div><div class="arrow">→</div><div class="bubble">Hidróxido</div>
+  </div>
+  <p class="formula">CaO + H₂O → Ca(OH)₂</p>
+
+  <div class="diagram">
+    <div class="bubble">Óxido ácido</div><div class="arrow">+</div><div class="bubble">Agua</div><div class="arrow">→</div><div class="bubble">Oxoácido</div>
+  </div>
+  <p class="formula">CO₂ + H₂O → H₂CO₃</p>
+
+  <div class="callout">
+    <strong>Generalización:</strong> los compuestos ternarios están formados por <strong>tres elementos químicos diferentes</strong>.
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Compuesto ternario</th><th>Elementos presentes</th><th>Ejemplo</th><th>Idea clave</th></tr>
+      <tr><td>Hidróxido</td><td>Metal + Oxígeno + Hidrógeno</td><td>NaOH</td><td>Tiene el grupo OH</td></tr>
+      <tr><td>Oxoácido</td><td>Hidrógeno + No metal + Oxígeno</td><td>H₂SO₄</td><td>Ácido con oxígeno</td></tr>
+      <tr><td>Oxisal</td><td>Metal + No metal + Oxígeno</td><td>CaCO₃</td><td>Puede derivar de un oxoácido</td></tr>
+    </table>
+  </div>
+
+  <div class="peaje">
+    <h3>Peaje 4: descubrir ternarios</h3>
+    <div class="question">
+      <p>¿Cuál de estas fórmulas representa un compuesto ternario?</p>
+      <select id="q5">
+        <option value="">Elegir...</option>
+        <option>NaCl</option>
+        <option>H₂SO₄</option>
+        <option>CO₂</option>
+      </select>
+      <button onclick="check('q5','H₂SO₄','r5')">Comprobar</button>
+      <div id="r5" class="result"></div>
+    </div>
+  </div>
+</section>
+
+<section id="hidroxidos">
+  <h2>6. Hidróxidos: metal + grupo hidróxido</h2>
+  <p>
+    Los hidróxidos están formados por un <strong>metal</strong> y el grupo <span class="formula">OH⁻</span>.
+    El grupo OH funciona como una unidad con carga -1.
+  </p>
+
+  <div class="timeline">
+    <div class="step">Identifico el metal y su valencia: Na +1, Ca +2, Al +3.</div>
+    <div class="step">Agrego el grupo OH⁻.</div>
+    <div class="step">Compenso cargas usando subíndices y paréntesis si hay más de un OH.</div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Metal</th><th>Valencia</th><th>Fórmula del hidróxido</th><th>Nombre Stock</th><th>Nombre tradicional</th></tr>
+      <tr><td>Na</td><td>+1</td><td>NaOH</td><td>Hidróxido de sodio</td><td>Hidróxido sódico</td></tr>
+      <tr><td>Ca</td><td>+2</td><td>Ca(OH)₂</td><td>Hidróxido de calcio</td><td>Hidróxido cálcico</td></tr>
+      <tr><td>Fe</td><td>+2</td><td>Fe(OH)₂</td><td>Hidróxido de hierro(II)</td><td>Hidróxido ferroso</td></tr>
+      <tr><td>Fe</td><td>+3</td><td>Fe(OH)₃</td><td>Hidróxido de hierro(III)</td><td>Hidróxido férrico</td></tr>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Uso cotidiano:</strong> algunos hidróxidos aparecen en destapacañerías, jabones, antiácidos, cal apagada y productos de limpieza. Muchos son corrosivos: conocerlos ayuda a manipularlos con cuidado.
+  </div>
+
+  <div class="peaje">
+    <h3>Peaje 5: fórmula de hidróxidos</h3>
+    <div class="question">
+      <p>Si el aluminio tiene valencia +3, su hidróxido es:</p>
+      <select id="q6">
+        <option value="">Elegir...</option>
+        <option>AlOH</option>
+        <option>Al(OH)₂</option>
+        <option>Al(OH)₃</option>
+      </select>
+      <button onclick="check('q6','Al(OH)₃','r6')">Comprobar</button>
+      <div id="r6" class="result"></div>
+    </div>
+    <div class="question">
+      <p>El nombre Stock de Fe(OH)₃ es:</p>
+      <select id="q7">
+        <option value="">Elegir...</option>
+        <option>Hidróxido de hierro(II)</option>
+        <option>Hidróxido de hierro(III)</option>
+        <option>Hidróxido ferroso</option>
+      </select>
+      <button onclick="check('q7','Hidróxido de hierro(III)','r7')">Comprobar</button>
+      <div id="r7" class="result"></div>
+    </div>
+  </div>
+</section>
+
+<section id="oxoacidos">
+  <h2>7. Oxoácidos: hidrógeno + no metal + oxígeno</h2>
+  <p>
+    Los oxoácidos son compuestos ternarios formados por <strong>H + no metal + O</strong>.
+    A diferencia de los ácidos binarios, estos tienen oxígeno.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Oxoácido</th><th>Nombre tradicional</th><th>Nombre sistemático orientativo</th><th>Uso o presencia</th></tr>
+      <tr><td>H₂CO₃</td><td>Ácido carbónico</td><td>Trioxocarbonato(IV) de dihidrógeno</td><td>Bebidas gasificadas, equilibrio CO₂-agua</td></tr>
+      <tr><td>H₂SO₄</td><td>Ácido sulfúrico</td><td>Tetraoxosulfato(VI) de dihidrógeno</td><td>Baterías, industria; muy corrosivo</td></tr>
+      <tr><td>HNO₃</td><td>Ácido nítrico</td><td>Trioxonitrato(V) de hidrógeno</td><td>Fertilizantes e industria; corrosivo</td></tr>
+      <tr><td>H₃PO₄</td><td>Ácido fosfórico</td><td>Tetraoxofosfato(V) de trihidrógeno</td><td>Bebidas cola, fertilizantes, limpieza industrial</td></tr>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>Atención:</strong> no se deben manipular ácidos fuertes sin normas de seguridad. La química también sirve para reconocer riesgos.
+  </div>
+
+  <div class="peaje">
+    <h3>Peaje 6: reconocer oxoácidos</h3>
+    <div class="question">
+      <p>¿Cuál es un oxoácido?</p>
+      <select id="q8">
+        <option value="">Elegir...</option>
+        <option>HCl</option>
+        <option>H₂SO₄</option>
+        <option>NaOH</option>
+      </select>
+      <button onclick="check('q8','H₂SO₄','r8')">Comprobar</button>
+      <div id="r8" class="result"></div>
+    </div>
+  </div>
+</section>
+
+<section id="comparar">
+  <h2>8. Comparación: ácidos binarios y oxoácidos</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Tipo de ácido</th><th>Elementos</th><th>Ejemplo</th><th>Nombre</th><th>Clave para reconocerlo</th></tr>
+      <tr><td>Ácido binario / hidrácido</td><td>H + no metal</td><td>HCl</td><td>Ácido clorhídrico</td><td>No tiene oxígeno</td></tr>
+      <tr><td>Oxoácido</td><td>H + no metal + O</td><td>H₂SO₄</td><td>Ácido sulfúrico</td><td>Sí tiene oxígeno</td></tr>
+    </table>
+  </div>
+
+  <div class="callout">
+    <strong>Regla rápida:</strong> si empieza con H y tiene oxígeno, probablemente es un oxoácido. Si empieza con H y no tiene oxígeno, es un ácido binario o hidrácido.
+  </div>
+
+  <div class="peaje">
+    <h3>Peaje 7: decidir con criterio</h3>
+    <div class="question">
+      <p>H₂S en solución acuosa corresponde a:</p>
+      <select id="q9">
+        <option value="">Elegir...</option>
+        <option>Oxoácido</option>
+        <option>Ácido binario / hidrácido</option>
+        <option>Hidróxido</option>
+      </select>
+      <button onclick="check('q9','Ácido binario / hidrácido','r9')">Comprobar</button>
+      <div id="r9" class="result"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>9. Nomenclatura: transferir lo que ya sabemos</h2>
+  <p>
+    La nomenclatura no empieza de cero: seguimos usando pistas ya conocidas.
+  </p>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Stock</h3>
+      <p>Se usa número romano cuando el elemento puede trabajar con más de una valencia.</p>
+      <p class="formula">Fe(OH)₂ → hidróxido de hierro(II)</p>
+    </div>
+    <div class="card">
+      <h3>Tradicional</h3>
+      <p>Usa terminaciones como -oso y -ico en elementos con valencias variables.</p>
+      <p class="formula">Fe(OH)₂ → hidróxido ferroso</p>
+    </div>
+    <div class="card">
+      <h3>Sistemática</h3>
+      <p>Usa prefijos o indica cantidades de átomos/grupos.</p>
+      <p class="formula">Ca(OH)₂ → dihidróxido de calcio</p>
+    </div>
+  </div>
+</section>
+
+<section id="refuerzo">
+  <h2>10. Ejercitación de refuerzo general</h2>
+  <p>Completá cada consigna y luego verificá.</p>
+
+  <div class="question">
+    <p><strong>A.</strong> Clasificá <span class="formula">KOH</span>.</p>
+    <select id="q10">
+      <option value="">Elegir...</option>
+      <option>Óxido básico</option>
+      <option>Hidróxido</option>
+      <option>Oxoácido</option>
+    </select>
+    <button onclick="check('q10','Hidróxido','r10')">Comprobar</button>
+    <div id="r10" class="result"></div>
+  </div>
+
+  <div class="question">
+    <p><strong>B.</strong> Escribí el nombre Stock de <span class="formula">Cu(OH)₂</span>.</p>
+    <input id="q11" type="text" placeholder="Ej: hidróxido de cobre(II)">
+    <button onclick="checkText('q11',['hidróxido de cobre(ii)','hidroxido de cobre(ii)','hidróxido de cobre (ii)','hidroxido de cobre (ii)'],'r11')">Comprobar</button>
+    <div id="r11" class="result"></div>
+  </div>
+
+  <div class="question">
+    <p><strong>C.</strong> ¿Cuál es la fórmula del hidróxido de magnesio? Mg trabaja con +2.</p>
+    <select id="q12">
+      <option value="">Elegir...</option>
+      <option>MgOH</option>
+      <option>Mg(OH)₂</option>
+      <option>Mg₂OH</option>
+    </select>
+    <button onclick="check('q12','Mg(OH)₂','r12')">Comprobar</button>
+    <div id="r12" class="result"></div>
+  </div>
+</section>
+
+<section id="transferencia">
+  <h2>11. Ejercitación de transferencia</h2>
+  <p>
+    Acá no alcanza con repetir: hay que usar lo aprendido en situaciones nuevas.
+  </p>
+
+  <div class="question">
+    <p><strong>Situación 1.</strong> En una etiqueta aparece “hidróxido de sodio”. ¿Qué alerta deberíamos tener?</p>
+    <select id="q13">
+      <option value="">Elegir...</option>
+      <option>Puede ser corrosivo y debe manipularse con cuidado.</option>
+      <option>Es siempre una sal comestible.</option>
+      <option>Es un gas presente en el aire.</option>
+    </select>
+    <button onclick="check('q13','Puede ser corrosivo y debe manipularse con cuidado.','r13')">Comprobar</button>
+    <div id="r13" class="result"></div>
+  </div>
+
+  <div class="question">
+    <p><strong>Situación 2.</strong> Una bebida gasificada contiene CO₂ disuelto en agua. ¿Qué ácido puede formarse en pequeña proporción?</p>
+    <select id="q14">
+      <option value="">Elegir...</option>
+      <option>Ácido clorhídrico, HCl</option>
+      <option>Ácido carbónico, H₂CO₃</option>
+      <option>Hidróxido de sodio, NaOH</option>
+    </select>
+    <button onclick="check('q14','Ácido carbónico, H₂CO₃','r14')">Comprobar</button>
+    <div id="r14" class="result"></div>
+  </div>
+
+  <div class="question">
+    <p><strong>Situación 3.</strong> Si un compuesto tiene metal + no metal + oxígeno, probablemente sea:</p>
+    <select id="q15">
+      <option value="">Elegir...</option>
+      <option>Hidróxido</option>
+      <option>Oxoácido</option>
+      <option>Oxisal</option>
+    </select>
+    <button onclick="check('q15','Oxisal','r15')">Comprobar</button>
+    <div id="r15" class="result"></div>
+  </div>
+</section>
+
+<section id="autoevaluacion">
+  <h2>12. Autoevaluación estricta final</h2>
+  <p>
+    Para aprobar este recorrido conviene lograr al menos 8 respuestas correctas sobre 10.
+  </p>
+
+  <form id="finalQuiz">
+    <div class="question"><p>1. Un compuesto binario tiene:</p>
+      <label><input type="radio" name="f1" value="a"> Dos elementos diferentes</label><br>
+      <label><input type="radio" name="f1" value="b"> Tres elementos diferentes</label><br>
+      <label><input type="radio" name="f1" value="c"> Solo átomos iguales</label>
+    </div>
+    <div class="question"><p>2. CaO es:</p>
+      <label><input type="radio" name="f2" value="a"> Óxido básico</label><br>
+      <label><input type="radio" name="f2" value="b"> Oxoácido</label><br>
+      <label><input type="radio" name="f2" value="c"> Hidróxido</label>
+    </div>
+    <div class="question"><p>3. NaOH es:</p>
+      <label><input type="radio" name="f3" value="a"> Sal binaria</label><br>
+      <label><input type="radio" name="f3" value="b"> Hidróxido</label><br>
+      <label><input type="radio" name="f3" value="c"> Óxido ácido</label>
+    </div>
+    <div class="question"><p>4. H₂SO₄ es:</p>
+      <label><input type="radio" name="f4" value="a"> Hidrácido</label><br>
+      <label><input type="radio" name="f4" value="b"> Oxoácido</label><br>
+      <label><input type="radio" name="f4" value="c"> Hidruro metálico</label>
+    </div>
+    <div class="question"><p>5. Fe(OH)₂ se nombra en Stock:</p>
+      <label><input type="radio" name="f5" value="a"> Hidróxido de hierro(II)</label><br>
+      <label><input type="radio" name="f5" value="b"> Hidróxido de hierro(III)</label><br>
+      <label><input type="radio" name="f5" value="c"> Óxido de hierro(II)</label>
+    </div>
+    <div class="question"><p>6. El grupo OH tiene carga:</p>
+      <label><input type="radio" name="f6" value="a"> +1</label><br>
+      <label><input type="radio" name="f6" value="b"> -1</label><br>
+      <label><input type="radio" name="f6" value="c"> 0</label>
+    </div>
+    <div class="question"><p>7. HCl y H₂SO₄ se diferencian porque:</p>
+      <label><input type="radio" name="f7" value="a"> HCl tiene oxígeno y H₂SO₄ no</label><br>
+      <label><input type="radio" name="f7" value="b"> H₂SO₄ tiene oxígeno y HCl no</label><br>
+      <label><input type="radio" name="f7" value="c"> Los dos son hidróxidos</label>
+    </div>
+    <div class="question"><p>8. Si un metal tiene valencia +3, su hidróxido tendrá:</p>
+      <label><input type="radio" name="f8" value="a"> Un solo OH</label><br>
+      <label><input type="radio" name="f8" value="b"> Dos grupos OH</label><br>
+      <label><input type="radio" name="f8" value="c"> Tres grupos OH</label>
+    </div>
+    <div class="question"><p>9. CO₂ + H₂O puede conducir a:</p>
+      <label><input type="radio" name="f9" value="a"> H₂CO₃</label><br>
+      <label><input type="radio" name="f9" value="b"> NaOH</label><br>
+      <label><input type="radio" name="f9" value="c"> NaCl</label>
+    </div>
+    <div class="question"><p>10. Conocer reacciones químicas sirve para:</p>
+      <label><input type="radio" name="f10" value="a"> Solo memorizar nombres</label><br>
+      <label><input type="radio" name="f10" value="b"> Comprender sustancias, usos, riesgos y transformaciones</label><br>
+      <label><input type="radio" name="f10" value="c"> Evitar toda explicación</label>
+    </div>
+  </form>
+  <button onclick="gradeFinal()">Corregir autoevaluación</button>
+  <div id="finalResult" class="result" style="font-size:1.2rem"></div>
+</section>
+
+<section class="print-tip">
+  <h2>Cierre para conversar en clase</h2>
+  <p>
+    Las reacciones químicas no son solo ecuaciones: explican transformaciones de la materia.
+    Cuando reconocemos fórmulas, familias y nombres, podemos interpretar etiquetas, procesos naturales,
+    materiales, alimentos, medicamentos, productos de limpieza y riesgos cotidianos.
+  </p>
+  <p class="formula">La química está alrededor: aprender a nombrarla es empezar a comprenderla.</p>
+</section>
+
+</main>
+
+<footer>
+  Material didáctico para trabajar con proyección, discusión grupal y resolución autoevaluable.
+</footer>
+
+<script>
+function check(id, correct, resultId){
+  const val = document.getElementById(id).value;
+  const r = document.getElementById(resultId);
+  if(!val){ r.innerHTML = '<span class="bad">Elegí una opción primero.</span>'; return; }
+  if(val === correct){
+    r.innerHTML = '<span class="ok">Correcto. Podés avanzar.</span>';
+  }else{
+    r.innerHTML = '<span class="bad">Revisá la idea clave y volvé a intentar.</span>';
+  }
+}
+function norm(s){
+  return s.toLowerCase().trim().replace(/\s+/g,' ');
+}
+function checkText(id, answers, resultId){
+  const val = norm(document.getElementById(id).value);
+  const r = document.getElementById(resultId);
+  if(!val){ r.innerHTML = '<span class="bad">Escribí una respuesta primero.</span>'; return; }
+  if(answers.includes(val)){
+    r.innerHTML = '<span class="ok">Correcto.</span>';
+  }else{
+    r.innerHTML = '<span class="bad">Casi. Revisá valencia y número romano.</span>';
+  }
+}
+function gradeFinal(){
+  const key = {f1:'a',f2:'a',f3:'b',f4:'b',f5:'a',f6:'b',f7:'b',f8:'c',f9:'a',f10:'b'};
+  let score = 0;
+  let total = Object.keys(key).length;
+  for(const k in key){
+    const checked = document.querySelector('input[name="'+k+'"]:checked');
+    if(checked && checked.value === key[k]) score++;
+  }
+  const box = document.getElementById('finalResult');
+  let msg = '';
+  if(score >= 8){
+    msg = '<span class="ok">Resultado: '+score+'/'+total+'. Muy bien: el recorrido está logrado.</span>';
+  }else if(score >= 6){
+    msg = '<span class="bad">Resultado: '+score+'/'+total+'. Hay base, pero conviene repasar hidróxidos, oxoácidos y clasificación.</span>';
+  }else{
+    msg = '<span class="bad">Resultado: '+score+'/'+total+'. Necesitás volver al recorrido y resolver los peajes con ayuda del grupo.</span>';
+  }
+  box.innerHTML = msg;
+}
+</script>
+</body>
+</html>
